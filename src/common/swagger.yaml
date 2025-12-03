@@ -1,0 +1,926 @@
+openapi: 3.0.0
+info:
+  title: Pokemon API
+  version: 1.0.0
+  description: API pour gérer les utilisateurs, les cartes pokemons, les attaques pokemons et les decks
+
+servers:
+  - url: http://88.173.86.254:37391
+    description: Atlas
+
+tags:
+  - name: PokemonCards
+    description: Commandes de gestions des cartes pokemons
+  - name: User
+    description: Commandes de gestions des utilisateurs
+  - name: PokemonAttack
+    description: Commandes de gestions des attaques pokemons
+  - name: Deck
+    description: Commandes de gestions des decks
+
+paths:
+  /pokemon-cards:
+    get:
+      tags:
+        - PokemonCards
+      summary: Récupère toutes les cartes
+      responses:
+        '200':
+          description: Liste des cartes
+          content:
+            application/json:
+              schema:
+                type: array
+        '404':
+          description: Cartes non trouvées
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Utilisateur non trouvé
+    post:
+      tags:
+        - PokemonCards
+      summary: Crée une nouvelle carte
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/pokemonCard'
+      responses:
+        '201':
+          description: Carte créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/pokemonCard'
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '208':
+          description: Pokemon déjà existant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: The pokemon already exists
+
+  /pokemon-cards/{pokemonCardId}:
+    get:
+      tags:
+        - PokemonCards
+      summary: Récupère une carte par son ID
+      parameters:
+        - name: pokemonCardId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID de la carte
+      responses:
+        '200':
+          description: Carte trouvée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/pokemonCard'
+        '404':
+          description: Carte non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Utilisateur non trouvé
+    patch:
+      tags:
+        - PokemonCards
+      summary: Modifier une carte par son ID
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/pokemonCard'
+      parameters:
+        - name: pokemonCardId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID de la carte
+      responses:
+        '200':
+          description: Carte modifiée
+          content:
+            application/json:
+              schema:
+                type: array
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '404':
+          description: Carte non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Utilisateur non trouvé
+    delete:
+      tags:
+        - PokemonCards
+      summary: Supprimer une carte
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pokemonCardId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID de la carte
+      responses:
+        '200':
+          description: Carte supprimée
+          content:
+            application/json:
+              schema:
+                type: array
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '404':
+          description: Carte non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Carte non trouvé
+
+  /users:
+    get:
+      tags:
+        - User
+      summary: Récupère touts les utilisateurs
+      responses:
+        '200':
+          description: Liste des utilisateurs
+          content:
+            application/json:
+              schema:
+                type: array
+        '404':
+          description: utilisateurs non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Utilisateur non trouvé
+  /users/create:
+    post:
+      tags:
+        - User
+      summary: Crée un nouvelle utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/user'
+      responses:
+        '201':
+          description: Utilisateur créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/user'
+        '208':
+          description: Utilisateur déjà existant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: The user already exists
+
+  /users/login:
+    post:
+      tags:
+        - User
+      summary: Se connecter à un utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/user'
+      responses:
+        '201':
+          description: Connection réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/user'
+        '208':
+          description: Utilisateur non existant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: The user doesn't exist
+
+  /users/{userId}:
+    patch:
+      tags:
+        - User
+      summary: Modifier un utilisateur par son ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/user'
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID de la carte
+      responses:
+        '200':
+          description: utilisateur modifiée
+          content:
+            application/json:
+              schema:
+                type: array
+        '404':
+          description: utilisateur non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Utilisateur non trouvé
+    delete:
+      tags:
+        - User
+      summary: Supprimer un utilisateur
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID de l'utilisateur
+      responses:
+        '200':
+          description: utilisateur supprimé
+          content:
+            application/json:
+              schema:
+                type: array
+        '404':
+          description: utilisateur non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Utilisateur non trouvé
+
+  /pokemon-attacks:
+    get:
+      tags:
+        - PokemonAttack
+      summary: Récupère toutes les attaques
+      responses:
+        '200':
+          description: Liste des attaques
+          content:
+            application/json:
+              schema:
+                type: array
+        '404':
+          description: Attaques non trouvées
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucune attaque trouvée
+    post:
+      tags:
+        - PokemonAttack
+      summary: Crée une nouvelle attaque
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/pokemonAttack'
+      responses:
+        '201':
+          description: Attaque créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/pokemonAttack'
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '208':
+          description: Attaque déjà existante
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: The attack already exists
+
+  /pokemon-attacks/{pokemonAttackId}:
+    get:
+      tags:
+        - PokemonAttack
+      summary: Récupère une attaque par son ID
+      parameters:
+        - name: pokemonAttackId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID de l'attaque
+      responses:
+        '200':
+          description: Attaque trouvée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/pokemonAttack'
+        '404':
+          description: Attaque non trouvée
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucune attaque trouvée
+    patch:
+      tags:
+        - PokemonAttack
+      summary: Modifier une attaque par son ID
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/pokemonAttack'
+      parameters:
+        - name: pokemonAttackId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID de l'attaque
+      responses:
+        '200':
+          description: Attaque modifiée
+          content:
+            application/json:
+              schema:
+                type: array
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '404':
+          description: Attaque non trouvée
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucune attaque trouvée
+    delete:
+      tags:
+        - PokemonAttack
+      summary: Supprimer une attaque
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pokemonAttackId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID de l'attaque
+      responses:
+        '200':
+          description: Attaque supprimée
+          content:
+            application/json:
+              schema:
+                type: array
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '404':
+          description: Attaque non trouvée
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucune attaque trouvée
+
+  /decks:
+    get:
+      tags:
+        - Deck
+      summary: Récupère tous les decks
+      responses:
+        '200':
+          description: Liste des decks
+          content:
+            application/json:
+              schema:
+                type: array
+        '404':
+          description: Aucun deck trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucun deck trouvé
+    post:
+      tags:
+        - Deck
+      summary: Crée un nouveau deck
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/deck'
+      responses:
+        '201':
+          description: Deck créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/deck'
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '208':
+          description: Le deck existe déjà
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: The deck already exists
+
+  /decks/{deckId}:
+    get:
+      tags:
+        - Deck
+      summary: Récupère un deck par son ID
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID du deck
+      responses:
+        '200':
+          description: Deck trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/deck'
+        '404':
+          description: Deck non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucun deck trouvé
+    patch:
+      tags:
+        - Deck
+      summary: Modifier un deck par son ID
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/deck'
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID du deck
+      responses:
+        '200':
+          description: Deck modifié
+          content:
+            application/json:
+              schema:
+                type: array
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '404':
+          description: Deck non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucun deck trouvé
+    delete:
+      tags:
+        - Deck
+      summary: Supprimer un deck
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID du deck
+      responses:
+        '200':
+          description: Deck supprimé
+          content:
+            application/json:
+              schema:
+                type: array
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '404':
+          description: Deck non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucun deck trouvé
+
+  /pokemon-types:
+    get:
+      tags:
+        - PokemonType
+      summary: Récupère tous les types de pokemon
+      responses:
+        '200':
+          description: Liste des types de pokemon
+          content:
+            application/json:
+              schema:
+                type: array
+        '404':
+          description: Aucun type trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucun type trouvé
+    post:
+      tags:
+        - PokemonType
+      summary: Crée un nouveau type de pokemon
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/pokemonType'
+      responses:
+        '201':
+          description: Type créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/pokemonType'
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '208':
+          description: Le type existe déjà
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: The type already exists
+
+  /pokemon-types/{pokemonTypeId}:
+    get:
+      tags:
+        - PokemonType
+      summary: Récupère un type de pokemon par son ID
+      parameters:
+        - name: pokemonTypeId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID du type de pokemon
+      responses:
+        '200':
+          description: Type trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/pokemonType'
+        '404':
+          description: Type non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucun type trouvé
+    patch:
+      tags:
+        - PokemonType
+      summary: Modifier un type de pokemon par son ID
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/pokemonType'
+      parameters:
+        - name: pokemonTypeId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID du type de pokemon
+      responses:
+        '200':
+          description: Type modifié
+          content:
+            application/json:
+              schema:
+                type: array
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '404':
+          description: Type non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucun type trouvé
+    delete:
+      tags:
+        - PokemonType
+      summary: Supprimer un type de pokemon
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pokemonTypeId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID du type de pokemon
+      responses:
+        '200':
+          description: Type supprimé
+          content:
+            application/json:
+              schema:
+                type: array
+        '401':
+          description: Non autorisé (token manquant ou invalide)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        '404':
+          description: Type non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Aucun type trouvé
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    user:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        email:
+          type: string
+          example: name@mail.com
+        password:
+          type: string
+          example: MotDePasse
+
+    pokemonCard:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Goupix
+        pokedexId:
+          type: int
+          example: 56
+        typeId1:
+          type: int
+          example: 2
+        typeId2:
+          type: int
+          nullable: true
+          example: 4
+        typeIdWeakness:
+          type: int
+          nullable: true
+          example: 4
+        lifePoints:
+          type: int
+          example: 150
+        size:
+          type: float
+          nullable: true
+          example: 13.5
+        weight:
+          type: float
+          nullable: true
+          example: null
+        imageUrl:
+          type: float
+          nullable: true
+          example: null
+
+    pokemonAttack:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Thunderbolt
+        type:
+          type: string
+          example: Electric
+        power:
+          type: integer
+          example: 90
+        accuracy:
+          type: integer
+          example: 100
+
+    deck:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Mon deck
+        owner:
+          type: integer
+          example: 1
+        cards:
+          type: array
+          items:
+            type: integer
+          example: [1, 2, 3]
+
+    pokemonType:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Fire

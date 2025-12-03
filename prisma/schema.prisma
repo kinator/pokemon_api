@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Type {
+  id                    Int    @id @default(autoincrement())
+  name                  String @unique
+  PokemonsType1         PokemonCard[] @relation("type1")
+  PokemonsType2         PokemonCard[] @relation("type2")
+  PokemonsTypeWeakness  PokemonCard[] @relation("typeWeakness")
+  attackType          PokemonAttack[] @relation("attackType")
+}
+
+model PokemonAttack {
+  id            Int    @id @default(autoincrement())
+  name          String
+  damages       Int
+  type    Type   @relation(name: "attackType", fields: [type_id], references: [id])
+  type_id  Int
+  Pokemons      PokemonCard[] @relation("attack")
+}
+
+model PokemonCard {
+  id              Int     @id @default(autoincrement())
+  name            String  @unique
+  pokedexId       Int     @unique
+  type1           Type    @relation(name: "type1", fields: [typeId1], references: [id])
+  typeId1         Int
+  type2           Type?   @relation(name: "type2", fields: [typeId2], references: [id])
+  typeId2         Int?
+  typeWeakness    Type?   @relation(name: "typeWeakness", fields: [typeIdWeakness], references: [id])
+  typeIdWeakness  Int?
+  attack          PokemonAttack   @relation(name: "attack", fields: [attackId], references: [id])
+  attackId        Int
+  lifePoints      Int
+  size            Float?
+  weight          Float?
+  imageUrl        String?
+  decks           Deck[]
+}
+
+model User {
+  id        Int     @id @default(autoincrement())
+  email     String  @unique
+  password  String
+  owns      Deck[]  @relation("owner")
+}
+
+model Deck {
+  id              Int     @id @default(autoincrement())
+  name            String  @unique
+  cards           PokemonCard[]
+  ownerRelation   User    @relation(name: "owner", fields: [owner], references: [id])
+  owner           Int
+}
