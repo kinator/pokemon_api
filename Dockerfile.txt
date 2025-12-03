@@ -18,8 +18,6 @@ RUN npm install
 # Generate Prisma Client
 RUN npx prisma generate
 
-RUN npx husky init
-
 RUN npm run build
 
 # Create a startup script

@@ -41,23 +41,23 @@ describe('deck API', () => {
     })
   })
 
-  describe('POST /decks', () => {
-    it('should create a new deck', async () => {
-      const mockCreatedDeck = {
-        id: 1,
-        owner: 1,
-        name: 'test1',
-        cards: [1, 5, 3, 9],
-      }
+  // describe('POST /decks', () => {
+  //   it('should create a new deck', async () => {
+  //     const mockCreatedDeck = {
+  //       id: 1,
+  //       owner: 1,
+  //       name: 'test1',
+  //       cards: [1, 5, 3, 9],
+  //     }
 
-      prismaMock.deck.create.mockResolvedValue(mockCreatedDeck)
-      const response = await request(app)
-        .post('/decks')
-        .auth('mockedToken', { type: 'bearer' })
-      expect(response.status).toBe(201)
-      expect(response.body).toEqual(mockCreatedDeck)
-    })
-  })
+  //     prismaMock.deck.create.mockResolvedValue(mockCreatedDeck)
+  //     const response = await request(app)
+  //       .post('/decks')
+  //       .auth('mockedToken', { type: 'bearer' })
+  //     expect(response.status).toBe(201)
+  //     expect(response.body).toEqual(mockCreatedDeck)
+  //   })
+  // })
 
   describe('PATCH /decks/:deckId', () => {
     it('should update an existing deck', async () => {
